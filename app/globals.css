@@ -1,26 +1,165 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* -----------------------------------------------------------------------------
+   BookNook design tokens
+   Warm editorial library: ivory paper, forest green, restrained gold.
+   -------------------------------------------------------------------------- */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --background: #f7f4ec;
+  --foreground: #172b22;
+
+  --card: #fffefa;
+  --card-foreground: #172b22;
+
+  --popover: #fffefa;
+  --popover-foreground: #172b22;
+
+  --primary: #185c3a;
+  --primary-foreground: #ffffff;
+
+  --secondary: #e8eee3;
+  --secondary-foreground: #244b35;
+
+  --muted: #eeece4;
+  --muted-foreground: #68736a;
+
+  --accent: #d6a85f;
+  --accent-foreground: #2b210f;
+
+  --destructive: #b83b35;
+  --destructive-foreground: #ffffff;
+
+  --border: #e2ded3;
+  --input: #ddd8cc;
+  --ring: #4c8a65;
+
+  --radius: 0.75rem;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0f1a15;
+  --foreground: #f3efe4;
+
+  --card: #16241d;
+  --card-foreground: #f3efe4;
+
+  --popover: #16241d;
+  --popover-foreground: #f3efe4;
+
+  --primary: #7cc7a0;
+  --primary-foreground: #0b1510;
+
+  --secondary: #22362b;
+  --secondary-foreground: #dce8df;
+
+  --muted: #1c2b23;
+  --muted-foreground: #a3b3a7;
+
+  --accent: #e0b877;
+  --accent-foreground: #2a2110;
+
+  --destructive: #a33a35;
+  --destructive-foreground: #ffffff;
+
+  --border: #2a3b31;
+  --input: #2f4237;
+  --ring: #7cc7a0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-heading), ui-serif, Georgia, Cambria, serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: "liga" 1, "kern" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

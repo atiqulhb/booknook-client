@@ -1,8 +1,11 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# -----------------------------------------------------------------------------
+# BookNook client-side .gitignore
+# Next.js + TypeScript + Tailwind
+# -----------------------------------------------------------------------------
 
-# dependencies
-/node_modules
-/.pnp
+# Dependencies
+node_modules/
+.pnp
 .pnp.*
 .yarn/*
 !.yarn/patches
@@ -10,32 +13,52 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
-/coverage
+# Next.js build output
+.next/
+out/
+build/
+dist/
+.turbo/
+.swc/
 
-# next.js
-/.next/
-/out/
+# Vercel
+.vercel/
 
-# production
-/build
+# Environment files
+.env
+.env.*
+!.env.example
 
-# misc
-.DS_Store
-*.pem
+# Testing and coverage
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
 
-# debug
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
 
-# vercel
-.vercel
+# Certificates and local secrets
+*.pem
+*.key
+*.p12
+*.pfx
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Temporary files
+*.tmp
+*.temp

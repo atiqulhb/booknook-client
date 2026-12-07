@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
+import { clearAccessTokenCache } from "@/lib/api/auth-token";
 import { authClient } from "@/lib/auth-client";
 
 export function useSignOut() {
@@ -20,6 +21,7 @@ export function useSignOut() {
         return;
       }
 
+      clearAccessTokenCache();
       toast.success("Signed out. See you next chapter.");
       router.push("/");
       router.refresh();

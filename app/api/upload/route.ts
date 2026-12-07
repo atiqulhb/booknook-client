@@ -90,7 +90,8 @@ export async function POST(request: Request) {
   const payload = (await response
     .json()
     .catch(() => null)) as ImgbbResponse | null;
-  const url = payload?.data?.display_url ?? payload?.data?.url;
+  // `display_url` can be a resized variant, so prefer the original file URL.
+  const url = payload?.data?.url ?? payload?.data?.display_url;
 
   if (!response.ok || !payload?.success || !url) {
     return jsonError(

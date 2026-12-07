@@ -12,4 +12,6 @@ export {
 } from "@/lib/api/books";
 export type { ListBooksParams, RequestOptions } from "@/lib/api/books";
 export { borrowBook, listBorrows, returnBorrow } from "@/lib/api/borrows";
+export { MAX_COVER_BYTES, uploadCover } from "@/lib/api/uploads";
+export type { UploadedCover } from "@/lib/api/uploads";
 export * from "@/lib/api/types";

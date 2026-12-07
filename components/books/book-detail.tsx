@@ -291,6 +291,13 @@ export function BookDetail({ book, currentUserId }: BookDetailProps) {
                 className="font-medium text-primary underline-offset-4 hover:underline"
               >
                 Manage it in My Books
+              </Link>{" "}
+              or{" "}
+              <Link
+                href={`/my-books/${book._id}/edit`}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                edit its details
               </Link>
               .
             </p>

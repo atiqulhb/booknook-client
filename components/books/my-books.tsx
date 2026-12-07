@@ -7,6 +7,7 @@ import {
   AlertTriangleIcon,
   BookOpenIcon,
   Loader2Icon,
+  PencilIcon,
   PlusIcon,
   RefreshCwIcon,
   Trash2Icon,
@@ -289,6 +290,12 @@ function OwnerBookRow({
 
             <div className="flex items-center gap-1.5">
               <Button asChild variant="outline" size="sm">
+                <Link href={`/my-books/${book._id}/edit`}>
+                  <PencilIcon className="size-3.5" aria-hidden="true" />
+                  Edit
+                </Link>
+              </Button>
+              <Button asChild variant="ghost" size="sm">
                 <Link href={bookHref(book._id)}>View</Link>
               </Button>
               <Button

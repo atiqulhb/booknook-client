@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useApiQuery } from "@/hooks/use-api-query";
 import { listBooks } from "@/lib/api/books";
+import { getErrorMessage } from "@/lib/api/errors";
 import { BOOK_CATEGORIES, type BookCategory } from "@/lib/api/types";
 import { parseBookCategory } from "@/lib/books";
 import { pluralize } from "@/lib/format";
@@ -261,7 +262,7 @@ export function BookCatalog() {
           <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-6 py-14 text-center">
             <h2 className="font-serif text-2xl">The shelf did not load</h2>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              {booksQuery.error}
+              {getErrorMessage(booksQuery.error)}
             </p>
             <Button className="mt-6" onClick={booksQuery.reload}>
               <RefreshCwIcon className="size-4" aria-hidden="true" />

@@ -54,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={`${bodyFont.variable} ${headingFont.variable}`}
     >
       <body className="flex min-h-dvh flex-col">

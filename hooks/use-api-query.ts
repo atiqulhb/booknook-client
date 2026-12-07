@@ -1,16 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { getErrorMessage } from "@/lib/api/errors";
 
 export type ApiQueryState<T> =
   | { status: "loading"; data: null; error: null }
   | { status: "success"; data: T; error: null }
-  | { status: "error"; data: null; error: string };
+  | { status: "error"; data: null; error: unknown };
 
 export type ApiQueryResult<T> = ApiQueryState<T> & {
   /** Re-run the request, e.g. after a mutation. */
   reload: () => void;
+  /** Update the current success payload without a refetch. */
+  mutate: (updater: (data: T) => T) => void;
 };
 
 function loadingState<T>(): ApiQueryState<T> {
@@ -65,7 +66,7 @@ export function useApiQuery<T>(
 
         setStored({
           key: requestKey,
-          state: { status: "error", data: null, error: getErrorMessage(error) },
+          state: { status: "error", data: null, error },
         });
       },
     );
@@ -80,7 +81,27 @@ export function useApiQuery<T>(
     setReloadCount((count) => count + 1);
   }, []);
 
+  const mutate = useCallback(
+    (updater: (data: T) => T) => {
+      setStored((current) => {
+        if (current.key !== requestKey || current.state.status !== "success") {
+          return current;
+        }
+
+        return {
+          key: current.key,
+          state: {
+            status: "success",
+            data: updater(current.state.data),
+            error: null,
+          },
+        };
+      });
+    },
+    [requestKey],
+  );
+
   const state = stored.key === requestKey ? stored.state : loadingState<T>();
 
-  return { ...state, reload };
+  return { ...state, reload, mutate };
 }

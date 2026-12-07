@@ -15,3 +15,10 @@ export function parseBookCategory(
 export function bookHref(id: string) {
   return `/books/${id}`;
 }
+
+const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i;
+
+/** Mongo ObjectIds are the only ids the detail route can resolve. */
+export function isBookId(value: string) {
+  return OBJECT_ID_PATTERN.test(value);
+}

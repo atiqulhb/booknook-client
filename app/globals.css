@@ -150,6 +150,45 @@
   }
 }
 
+/* Featured shelf carousel */
+.featured-swiper .swiper-button-prev,
+.featured-swiper .swiper-button-next {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  color: var(--primary);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  backdrop-filter: blur(4px);
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.featured-swiper .swiper-button-prev:hover,
+.featured-swiper .swiper-button-next:hover {
+  background: var(--secondary);
+}
+
+.featured-swiper .swiper-button-prev::after,
+.featured-swiper .swiper-button-next::after {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.featured-swiper .swiper-button-disabled {
+  opacity: 0.4;
+}
+
+/* Touch swiping is the primary control on small screens. */
+@media (max-width: 639px) {
+  .featured-swiper .swiper-button-prev,
+  .featured-swiper .swiper-button-next {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

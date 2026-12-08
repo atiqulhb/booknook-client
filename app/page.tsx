@@ -1,17 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
-  ArrowRightIcon,
   BookMarkedIcon,
   CompassIcon,
   HandHeartIcon,
   RotateCcwIcon,
-  SparklesIcon,
 } from "lucide-react";
-import { FeaturedBooks } from "@/components/books/featured-books";
+import { HeroSlider } from "@/components/books/hero-slider";
+import { NewArrivals } from "@/components/books/new-arrivals";
 import { Button } from "@/components/ui/button";
 import { BOOK_CATEGORIES } from "@/lib/api/types";
-import { siteConfig } from "@/lib/site";
 
 const steps = [
   {
@@ -37,88 +34,9 @@ const steps = [
 export default function Home() {
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-border/60 bg-secondary/30">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.04fr_0.96fr] lg:items-center lg:gap-16 lg:px-8 lg:py-20">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">
-              The neighbourhood shelf
-            </p>
-            <h1 className="mt-3 font-serif text-4xl leading-[1.08] tracking-tight text-balance sm:text-5xl lg:text-6xl">
-              Borrow a story. Pass it on.
-            </h1>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-muted-foreground">
-              {siteConfig.name} is a shared library built by its readers. Browse
-              the shelf, borrow a copy for a week, and add the books you are
-              ready to share with someone new.
-            </p>
+      <HeroSlider />
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button asChild size="lg" className="h-12 px-6 text-base">
-                <Link href="/books">
-                  Browse the shelf
-                  <ArrowRightIcon className="size-4" aria-hidden="true" />
-                </Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="h-12 px-6 text-base"
-              >
-                <Link href="/add-book">Add a book</Link>
-              </Button>
-            </div>
-
-            <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              <li className="flex items-center gap-2">
-                <span
-                  className="size-1.5 rounded-full bg-primary"
-                  aria-hidden="true"
-                />
-                Free to join
-              </li>
-              <li className="flex items-center gap-2">
-                <span
-                  className="size-1.5 rounded-full bg-primary"
-                  aria-hidden="true"
-                />
-                One copy per reader
-              </li>
-              <li className="flex items-center gap-2">
-                <span
-                  className="size-1.5 rounded-full bg-primary"
-                  aria-hidden="true"
-                />
-                Return anytime
-              </li>
-            </ul>
-          </div>
-
-          <div className="relative">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border/70 bg-card shadow-sm sm:aspect-[5/4]">
-              <Image
-                src="/book stack.webp"
-                alt="A stack of well-loved books waiting to be borrowed"
-                fill
-                priority
-                sizes="(min-width: 1024px) 520px, (min-width: 640px) 90vw, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/75 via-black/30 to-transparent p-6 pt-24 text-white sm:p-7">
-                <p className="flex items-center gap-2 text-sm font-medium text-white/85">
-                  <SparklesIcon className="size-4" aria-hidden="true" />
-                  One shelf, many readers
-                </p>
-                <p className="mt-1.5 max-w-sm font-serif text-xl leading-snug sm:text-2xl">
-                  Every book you finish has another reader waiting.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <FeaturedBooks />
+      <NewArrivals />
 
       <section
         aria-labelledby="categories-heading"

@@ -150,41 +150,71 @@
   }
 }
 
-/* Featured shelf carousel */
-.featured-swiper .swiper-button-prev,
-.featured-swiper .swiper-button-next {
-  width: 2.25rem;
-  height: 2.25rem;
+/*
+ * Home hero carousel.
+ * The doubled `.swiper` class outranks Swiper's own navigation rules, which are
+ * injected from a component chunk that loads after this stylesheet.
+ */
+.hero-swiper.swiper .swiper-button-prev,
+.hero-swiper.swiper .swiper-button-next {
+  top: auto;
+  bottom: 1.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-top: 0;
   border-radius: 9999px;
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-  color: var(--primary);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+  border: 1px solid rgb(255 255 255 / 0.35);
+  background: rgb(0 0 0 / 0.3);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
   backdrop-filter: blur(4px);
+  transition: background-color 0.15s ease;
+}
+
+.hero-swiper.swiper .swiper-button-prev {
+  left: auto;
+  right: 4.75rem;
+}
+
+.hero-swiper.swiper .swiper-button-next {
+  right: 1.5rem;
+  left: auto;
+}
+
+.hero-swiper.swiper .swiper-button-prev:hover,
+.hero-swiper.swiper .swiper-button-next:hover {
+  background: rgb(0 0 0 / 0.55);
+}
+
+.hero-swiper.swiper .swiper-navigation-icon {
+  width: 0.8rem;
+  height: auto;
+}
+
+.hero-swiper .swiper-pagination {
+  bottom: 1.1rem;
+}
+
+.hero-swiper .swiper-pagination-bullet {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: rgb(255 255 255 / 0.55);
+  opacity: 1;
   transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
+    width 0.2s ease,
+    background-color 0.2s ease;
 }
 
-.featured-swiper .swiper-button-prev:hover,
-.featured-swiper .swiper-button-next:hover {
-  background: var(--secondary);
+.hero-swiper .swiper-pagination-bullet-active {
+  width: 1.5rem;
+  border-radius: 9999px;
+  background: #ffffff;
 }
 
-.featured-swiper .swiper-button-prev::after,
-.featured-swiper .swiper-button-next::after {
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.featured-swiper .swiper-button-disabled {
-  opacity: 0.4;
-}
-
-/* Touch swiping is the primary control on small screens. */
+/* Touch swiping and pagination are the primary controls on small screens. */
 @media (max-width: 639px) {
-  .featured-swiper .swiper-button-prev,
-  .featured-swiper .swiper-button-next {
+  .hero-swiper .swiper-button-prev,
+  .hero-swiper .swiper-button-next {
     display: none;
   }
 }

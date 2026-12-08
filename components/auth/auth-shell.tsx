@@ -19,7 +19,8 @@ export function AuthShell({ title, description, children }: AuthShellProps) {
             src="/man reading book.webp"
             alt=""
             fill
-            priority
+            loading="eager"
+            fetchPriority="high"
             sizes="(min-width: 1024px) 520px, 0px"
             className="object-cover"
           />

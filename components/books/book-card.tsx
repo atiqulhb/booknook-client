@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRightIcon } from "lucide-react";
 import { BookCover } from "@/components/books/book-cover";
 import { Badge } from "@/components/ui/badge";
 import type { Book } from "@/lib/api/types";
@@ -43,6 +44,10 @@ export function BookCard({ book }: { book: Book }) {
           {book.title}
         </h2>
         <p className="truncate text-sm text-muted-foreground">{book.author}</p>
+        <span className="mt-auto inline-flex items-center gap-1 pt-1 text-xs font-medium text-primary">
+          View details
+          <ArrowRightIcon className="size-3.5" aria-hidden="true" />
+        </span>
       </div>
     </Link>
   );

@@ -189,7 +189,7 @@ export default function Home() {
                   <step.icon className="size-5" aria-hidden="true" />
                 </span>
                 <span
-                  className="font-serif text-3xl text-border"
+                  className="font-serif text-3xl text-muted-foreground/75"
                   aria-hidden="true"
                 >
                   0{index + 1}

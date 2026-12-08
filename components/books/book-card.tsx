@@ -27,7 +27,7 @@ export function BookCard({ book }: { book: Book }) {
         </Badge>
         <span
           className={cn(
-            "absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium backdrop-blur-sm",
+            "absolute right-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-medium backdrop-blur-sm",
             available
               ? "bg-background/90 text-primary"
               : "bg-destructive/90 text-destructive-foreground",

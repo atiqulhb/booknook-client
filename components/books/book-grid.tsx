@@ -17,7 +17,7 @@ export function BookGrid({ books }: { books: Book[] }) {
 export function BookGridSkeleton({ count = 8 }: { count?: number }) {
   return (
     <ul
-      className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4"
+      className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3"
       aria-hidden="true"
     >
       {Array.from({ length: count }, (_, index) => (

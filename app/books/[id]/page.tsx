@@ -99,7 +99,14 @@ export default async function BookDetailsPage(
       </Link>
 
       <div className="mt-8">
-        <BookDetail book={loaded.book} currentUserId={session.user.id} />
+        <BookDetail
+          book={loaded.book}
+          currentUser={{
+            id: session.user.id,
+            name: session.user.name,
+            email: session.user.email,
+          }}
+        />
       </div>
     </div>
   );

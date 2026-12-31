@@ -7,11 +7,12 @@ own so the collection keeps growing.
 This repository contains the Next.js client. The Express + MongoDB API lives in
 a separate repository.
 
-- **Live site:** https://YOUR-CLIENT-URL.vercel.app
+- **Live site:** https://booknook-client-i3lq.vercel.app
+- **Live API:** https://booknook-server-s51y.onrender.com
 - **Client repository:** https://github.com/atiqulhb/booknook-client
 - **Server repository:** https://github.com/atiqulhb/booknook-server
 
-> The live URL is filled in after deployment. See [Deployment](#deployment).
+> For deployment steps, see [Deployment](#deployment).
 
 ---
 
@@ -121,6 +122,9 @@ npm start
 | `IMGBB_API_KEY` | no | ImgBB key for cover uploads; direct image URLs work without it. |
 | `NEXT_PUBLIC_API_URL` | yes | Public origin of the Express API. |
 | `NEXT_PUBLIC_SITE_URL` | no | Public origin of this site, used for metadata. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | no | Contact email shown in the footer. Shows a labelled placeholder when unset. |
+| `NEXT_PUBLIC_GITHUB_URL` | no | GitHub profile or repository linked in the footer. Defaults to the project owner's GitHub profile. |
+| `NEXT_PUBLIC_X_URL` | no | X profile linked in the footer. Shows a labelled placeholder when unset. |
 
 `IMGBB_API_KEY` is read only in a server route, so the key never reaches the
 browser. Auth tokens are requested on demand and kept in memory — they are never
@@ -146,11 +150,22 @@ written to `localStorage`.
 3. Add every variable from [Environment variables](#environment-variables) in
    the Vercel dashboard. Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the
    deployed origin and `NEXT_PUBLIC_API_URL` to the deployed API URL.
-4. Set the API's `BETTER_AUTH_URL` to the same deployed origin and its
+4. In MongoDB Atlas, add Vercel to **Network Access** (the free tier allows
+   `0.0.0.0/0`; Vercel functions do not have fixed outbound IPs). Use the same
+   Atlas database and connection string as the API.
+5. Set the API's `BETTER_AUTH_URL` to the same deployed origin and its
    `CLIENT_ORIGIN` to that origin as well.
-5. In Google Cloud, add
+6. In Google Cloud, add
    `https://<your-domain>/api/auth/callback/google` as an authorized redirect
    URI if you use Google sign-in.
+7. Redeploy the Vercel project after changing environment variables. Values
+   prefixed with `NEXT_PUBLIC_` are baked in at build time.
+
+If `/api/auth/*` returns `500`, check the Vercel function logs first. A fast
+`500` on every auth route that touches MongoDB usually means `MONGODB_URI`,
+`BETTER_AUTH_SECRET`, or Atlas network access is wrong in Vercel — not a client
+routing problem. `GET` on `/api/auth/sign-up/email` returns `404` by design
+because sign-up is `POST` only.
 
 ---
 

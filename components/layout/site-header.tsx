@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Loader2Icon, LogOutIcon, MenuIcon } from "lucide-react";
+import {
+  Loader2Icon,
+  LogOutIcon,
+  MenuIcon,
+  UserRoundIcon,
+} from "lucide-react";
 import { BookNookMark } from "@/components/brand/logo";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -203,6 +208,19 @@ export function SiteHeader() {
                         </p>
                       </div>
                     </div>
+                    <SheetClose asChild>
+                      <Button
+                        asChild
+                        variant="outline"
+                        size="lg"
+                        className="h-11"
+                      >
+                        <Link href="/profile">
+                          <UserRoundIcon className="size-4" aria-hidden="true" />
+                          My Profile
+                        </Link>
+                      </Button>
+                    </SheetClose>
                     <Button
                       type="button"
                       variant="outline"

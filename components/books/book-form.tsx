@@ -26,6 +26,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -47,6 +48,11 @@ import {
 type BookFormProps = {
   /** When provided the form edits this book instead of creating a new one. */
   book?: Book;
+  /** Signed-in member shown as read-only owner fields on the form. */
+  currentUser?: {
+    name: string;
+    email: string;
+  };
 };
 
 function toFormValues(book?: Book): BookFormValues {
@@ -61,7 +67,7 @@ function toFormValues(book?: Book): BookFormValues {
   };
 }
 
-export function BookForm({ book }: BookFormProps) {
+export function BookForm({ book, currentUser }: BookFormProps) {
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -436,6 +442,35 @@ export function BookForm({ book }: BookFormProps) {
           />
         </div>
 
+        {currentUser ? (
+          <div className="mt-6 grid gap-6 border-t border-border/70 pt-6 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="book-owner-name">User Name</Label>
+              <Input
+                id="book-owner-name"
+                value={currentUser.name}
+                readOnly
+                aria-readonly="true"
+                className="h-11 cursor-default bg-muted/50 focus-visible:border-input focus-visible:ring-0"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="book-owner-email">User Email</Label>
+              <Input
+                id="book-owner-email"
+                value={currentUser.email}
+                readOnly
+                aria-readonly="true"
+                className="h-11 cursor-default bg-muted/50 focus-visible:border-input focus-visible:ring-0"
+              />
+            </div>
+            <p className="text-sm text-muted-foreground sm:col-span-2">
+              Read-only. This is the signed-in member other readers will see as
+              the contributor of this book.
+            </p>
+          </div>
+        ) : null}
+
         <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border/70 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <Button asChild variant="ghost" className="h-11 justify-center">
             <Link href={book ? `/books/${book._id}` : "/books"}>Cancel</Link>
@@ -452,10 +487,10 @@ export function BookForm({ book }: BookFormProps) {
             {pending
               ? editing
                 ? "Saving changes…"
-                : "Adding to the shelf…"
+                : "Adding book…"
               : editing
                 ? "Save changes"
-                : "Add to the shelf"}
+                : "Add Book"}
           </Button>
         </div>
       </form>

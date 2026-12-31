@@ -4,7 +4,7 @@ import type { Book } from "@/lib/api/types";
 
 export function BookGrid({ books }: { books: Book[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+    <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
       {books.map((book) => (
         <li key={book._id}>
           <BookCard book={book} />

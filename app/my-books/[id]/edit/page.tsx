@@ -64,7 +64,13 @@ export default async function EditBookPage({ params }: EditBookPageProps) {
       </header>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <BookForm book={book} />
+        <BookForm
+          book={book}
+          currentUser={{
+            name: session.user.name,
+            email: session.user.email,
+          }}
+        />
 
         <aside className="space-y-6">
           <div className="rounded-xl border border-border/70 bg-card p-5 shadow-sm">

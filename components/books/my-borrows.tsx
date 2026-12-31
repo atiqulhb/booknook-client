@@ -13,6 +13,16 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { BookCover } from "@/components/books/book-cover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -49,23 +59,38 @@ function sortByDueDate(borrows: BorrowWithBook[]) {
   );
 }
 
+function borrowTitle(borrow: BorrowWithBook) {
+  return borrow.book?.title ?? borrow.bookTitleSnapshot ?? "Book no longer listed";
+}
+
+function borrowCover(borrow: BorrowWithBook) {
+  return borrow.book?.imageUrl ?? borrow.bookImageSnapshot ?? "";
+}
+
 export function MyBorrows() {
   const router = useRouter();
   const [returningId, setReturningId] = useState<string | null>(null);
+  const [borrowToReturn, setBorrowToReturn] = useState<BorrowWithBook | null>(
+    null,
+  );
 
-  const borrowsQuery = useApiQuery<BorrowWithBook[]>("my-borrows", async (signal) => {
-    const token = await getAccessToken();
-    const borrows = await listBorrows(token, signal);
-    return sortByDueDate(borrows);
-  });
+  const borrowsQuery = useApiQuery<BorrowWithBook[]>(
+    "my-borrows",
+    async (signal) => {
+      const token = await getAccessToken();
+      const borrows = await listBorrows(token, signal);
+      return sortByDueDate(borrows);
+    },
+  );
 
-  async function handleReturn(borrow: BorrowWithBook) {
-    if (returningId) {
+  async function handleReturn() {
+    if (!borrowToReturn || returningId) {
       return;
     }
 
+    const borrow = borrowToReturn;
+    const title = borrowTitle(borrow);
     setReturningId(borrow._id);
-    const title = borrow.book?.title ?? "this book";
 
     try {
       const token = await getAccessToken();
@@ -74,6 +99,7 @@ export function MyBorrows() {
       borrowsQuery.mutate((current) =>
         current.filter((item) => item._id !== borrow._id),
       );
+      setBorrowToReturn(null);
       toast.success(`Returned “${title}”`, {
         description: "The copy is back on the shelf for the next reader.",
       });
@@ -84,6 +110,7 @@ export function MyBorrows() {
 
       if (isApiError(error) && (error.status === 404 || error.status === 409)) {
         // Already returned in another tab, or the record moved on.
+        setBorrowToReturn(null);
         borrowsQuery.reload();
       }
 
@@ -163,6 +190,8 @@ export function MyBorrows() {
     return days !== null && days >= 0 && days <= 2;
   }).length;
 
+  const targetTitle = borrowToReturn ? borrowTitle(borrowToReturn) : "this book";
+
   return (
     <div>
       <dl className="grid divide-y divide-border/70 rounded-xl border border-border/70 bg-secondary/30 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
@@ -193,127 +222,292 @@ export function MyBorrows() {
         </div>
       </dl>
 
-      <ul className="mt-6 space-y-4">
+      <div className="mt-6 hidden overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm lg:block">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <caption className="sr-only">
+              Books you currently have on loan
+            </caption>
+            <thead className="border-b border-border/70 bg-secondary/40 text-xs uppercase tracking-[0.12em] text-muted-foreground">
+              <tr>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Image
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Title
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Borrow Date
+                </th>
+                <th scope="col" className="px-4 py-3 font-semibold">
+                  Return Date
+                </th>
+                <th
+                  scope="col"
+                  className="px-4 py-3 text-right font-semibold"
+                >
+                  Action
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/70">
+              {borrows.map((borrow) => {
+                const title = borrowTitle(borrow);
+                const tone = dueTone(borrow.dueAt);
+                const book = borrow.book;
+
+                return (
+                  <tr key={borrow._id} className="align-middle">
+                    <td className="px-4 py-4">
+                      {book ? (
+                        <Link
+                          href={bookHref(book._id)}
+                          className="block w-12 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                        >
+                          <BookCover
+                            src={borrowCover(borrow)}
+                            title={title}
+                            className="aspect-[2/3] w-12 rounded-md border border-border/60"
+                          />
+                        </Link>
+                      ) : (
+                        <BookCover
+                          src={borrowCover(borrow)}
+                          title={title}
+                          className="aspect-[2/3] w-12 rounded-md border border-border/60"
+                        />
+                      )}
+                    </td>
+                    <td className="max-w-xs px-4 py-4">
+                      {book ? (
+                        <Link
+                          href={bookHref(book._id)}
+                          className="rounded-md font-medium underline-offset-4 hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                        >
+                          {title}
+                        </Link>
+                      ) : (
+                        <span className="font-medium">{title}</span>
+                      )}
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        {book ? `by ${book.author}` : "This title is no longer listed."}
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-4 text-muted-foreground">
+                      <time dateTime={borrow.borrowedAt}>
+                        {formatDate(borrow.borrowedAt)}
+                      </time>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-4">
+                      <time dateTime={borrow.dueAt} className="font-medium">
+                        {formatDate(borrow.dueAt)}
+                      </time>
+                      <p
+                        className={cn(
+                          "mt-1 text-xs",
+                          tone === "overdue"
+                            ? "font-medium text-destructive"
+                            : tone === "soon"
+                              ? "font-medium text-primary"
+                              : "text-muted-foreground",
+                        )}
+                      >
+                        {formatDueLabel(borrow.dueAt)}
+                      </p>
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-4 text-right">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={returningId !== null}
+                        onClick={() => setBorrowToReturn(borrow)}
+                      >
+                        {returningId === borrow._id ? (
+                          <Loader2Icon
+                            className="size-3.5 animate-spin"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <RotateCcwIcon
+                            className="size-3.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        {returningId === borrow._id
+                          ? "Returning…"
+                          : "Return Book"}
+                      </Button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <ul className="mt-6 space-y-4 lg:hidden">
         {borrows.map((borrow) => (
-          <BorrowRow
-            key={borrow._id}
-            borrow={borrow}
-            returning={returningId === borrow._id}
-            disabled={returningId !== null}
-            onReturn={() => void handleReturn(borrow)}
-          />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function BorrowRow({
-  borrow,
-  returning,
-  disabled,
-  onReturn,
-}: {
-  borrow: BorrowWithBook;
-  returning: boolean;
-  disabled: boolean;
-  onReturn: () => void;
-}) {
-  const book = borrow.book;
-  const tone = dueTone(borrow.dueAt);
-  const title = book?.title ?? "Book no longer listed";
-
-  return (
-    <li>
-      <article className="flex flex-col gap-4 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:flex-row sm:items-center sm:gap-5 sm:p-5">
-        <Link
-          href={book ? bookHref(book._id) : "/books"}
-          className="w-20 shrink-0 self-start rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:w-24"
-          tabIndex={book ? undefined : -1}
-        >
-          <BookCover
-            src={book?.imageUrl ?? ""}
-            title={title}
-            className="aspect-[2/3] w-full rounded-lg border border-border/60"
-          />
-        </Link>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <Badge
-                variant="secondary"
-                className="border border-border/60 text-[11px]"
-              >
-                {book?.category ?? "Removed"}
-              </Badge>
-              <h2 className="mt-2 font-serif text-xl leading-snug">
-                {book ? (
+          <li key={borrow._id}>
+            <article className="flex flex-col gap-4 rounded-xl border border-border/70 bg-card p-4 shadow-sm sm:p-5">
+              <div className="flex gap-4">
+                {borrow.book ? (
                   <Link
-                    href={bookHref(book._id)}
-                    className="rounded-md underline-offset-4 hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    href={bookHref(borrow.book._id)}
+                    className="w-20 shrink-0 self-start rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
-                    {book.title}
+                    <BookCover
+                      src={borrowCover(borrow)}
+                      title={borrowTitle(borrow)}
+                      className="aspect-[2/3] w-full rounded-lg border border-border/60"
+                    />
                   </Link>
                 ) : (
-                  title
+                  <div className="w-20 shrink-0 self-start">
+                    <BookCover
+                      src={borrowCover(borrow)}
+                      title={borrowTitle(borrow)}
+                      className="aspect-[2/3] w-full rounded-lg border border-border/60"
+                    />
+                  </div>
                 )}
-              </h2>
-              <p className="truncate text-sm text-muted-foreground">
-                {book ? `by ${book.author}` : "This title is no longer listed."}
-              </p>
-            </div>
 
-            <Badge
-              variant={tone === "overdue" ? "destructive" : "outline"}
-              className={cn(
-                "gap-1.5",
-                tone === "soon" &&
-                  "border-primary/40 bg-primary/10 text-primary",
-              )}
-            >
-              {tone === "overdue" ? (
-                <AlertTriangleIcon className="size-3" aria-hidden="true" />
-              ) : (
-                <CalendarClockIcon className="size-3" aria-hidden="true" />
-              )}
-              {formatDueLabel(borrow.dueAt)}
-            </Badge>
-          </div>
+                <div className="min-w-0 flex-1">
+                  <Badge
+                    variant="secondary"
+                    className="border border-border/60 text-[11px]"
+                  >
+                    {borrow.book?.category ?? "Removed"}
+                  </Badge>
+                  <h2 className="mt-2 font-serif text-xl leading-snug">
+                    {borrow.book ? (
+                      <Link
+                        href={bookHref(borrow.book._id)}
+                        className="rounded-md underline-offset-4 hover:text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                      >
+                        {borrowTitle(borrow)}
+                      </Link>
+                    ) : (
+                      borrowTitle(borrow)
+                    )}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    {borrow.book
+                      ? `by ${borrow.book.author}`
+                      : "This title is no longer listed."}
+                  </p>
+                </div>
+              </div>
 
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm">
-            <p className="text-xs text-muted-foreground">
-              Borrowed {formatDate(borrow.borrowedAt)} · Due{" "}
-              {formatDate(borrow.dueAt)}
-            </p>
+              <dl className="grid grid-cols-2 gap-3 rounded-lg bg-secondary/40 p-3 text-sm">
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                    Borrow Date
+                  </dt>
+                  <dd className="mt-1 font-medium">
+                    <time dateTime={borrow.borrowedAt}>
+                      {formatDate(borrow.borrowedAt)}
+                    </time>
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                    Return Date
+                  </dt>
+                  <dd className="mt-1 font-medium">
+                    <time dateTime={borrow.dueAt}>
+                      {formatDate(borrow.dueAt)}
+                    </time>
+                  </dd>
+                  <dd
+                    className={cn(
+                      "mt-1 flex items-center gap-1 text-xs",
+                      dueTone(borrow.dueAt) === "overdue"
+                        ? "font-medium text-destructive"
+                        : dueTone(borrow.dueAt) === "soon"
+                          ? "font-medium text-primary"
+                          : "text-muted-foreground",
+                    )}
+                  >
+                    {dueTone(borrow.dueAt) === "overdue" ? (
+                      <AlertTriangleIcon
+                        className="size-3"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <CalendarClockIcon
+                        className="size-3"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {formatDueLabel(borrow.dueAt)}
+                  </dd>
+                </div>
+              </dl>
 
-            <div className="flex items-center gap-2">
-              {book ? (
-                <Button asChild variant="ghost" size="sm">
-                  <Link href={bookHref(book._id)}>View book</Link>
-                </Button>
-              ) : null}
               <Button
                 type="button"
-                size="sm"
-                disabled={disabled}
-                onClick={onReturn}
+                className="h-10 w-full"
+                disabled={returningId !== null}
+                onClick={() => setBorrowToReturn(borrow)}
               >
-                {returning ? (
+                {returningId === borrow._id ? (
                   <Loader2Icon
-                    className="size-3.5 animate-spin"
+                    className="size-4 animate-spin"
                     aria-hidden="true"
                   />
                 ) : (
-                  <RotateCcwIcon className="size-3.5" aria-hidden="true" />
+                  <RotateCcwIcon className="size-4" aria-hidden="true" />
                 )}
-                {returning ? "Returning…" : "Return"}
+                {returningId === borrow._id ? "Returning…" : "Return Book"}
               </Button>
-            </div>
-          </div>
-        </div>
-      </article>
-    </li>
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      <AlertDialog
+        open={borrowToReturn !== null}
+        onOpenChange={(open) => {
+          if (!open && returningId === null) {
+            setBorrowToReturn(null);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Return “{targetTitle}”?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The copy goes back on the shelf for the next reader, and this
+              loan is removed from your active borrows.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={returningId !== null}>
+              Keep it longer
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="default"
+              disabled={returningId !== null}
+              onClick={(event) => {
+                event.preventDefault();
+                void handleReturn();
+              }}
+            >
+              {returningId !== null ? (
+                <Loader2Icon
+                  className="size-4 animate-spin"
+                  aria-hidden="true"
+                />
+              ) : (
+                <RotateCcwIcon className="size-4" aria-hidden="true" />
+              )}
+              {returningId !== null ? "Returning…" : "Return Book"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   );
 }
 

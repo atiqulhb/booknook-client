@@ -168,6 +168,17 @@ export function LoginForm() {
             )}
           />
 
+          <div className="flex justify-end">
+            <button
+              type="button"
+              disabled
+              title="Password recovery is not available yet."
+              className="cursor-not-allowed text-xs font-medium text-muted-foreground"
+            >
+              Forgot password?
+            </button>
+          </div>
+
           <Button
             type="submit"
             size="lg"

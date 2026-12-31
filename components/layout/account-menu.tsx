@@ -7,6 +7,7 @@ import {
   ChevronDownIcon,
   LibraryBigIcon,
   LogOutIcon,
+  UserRoundIcon,
 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -70,6 +71,12 @@ export function AccountMenu({ user }: { user: AccountMenuUser }) {
 
         <DropdownMenuSeparator />
 
+        <DropdownMenuItem asChild>
+          <Link href="/profile" className="cursor-pointer">
+            <UserRoundIcon className="size-4" />
+            My Profile
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/my-books" className="cursor-pointer">
             <LibraryBigIcon className="size-4" />

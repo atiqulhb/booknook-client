@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AddBookPage() {
-  await requireServerSession("/add-book");
+  const session = await requireServerSession("/add-book");
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
@@ -42,7 +42,12 @@ export default async function AddBookPage() {
       </header>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <AddBookForm />
+        <AddBookForm
+          currentUser={{
+            name: session.user.name,
+            email: session.user.email,
+          }}
+        />
 
         <aside className="space-y-6">
           <div className="rounded-xl border border-border/70 bg-card p-5 shadow-sm">

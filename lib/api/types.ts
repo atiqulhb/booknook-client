@@ -44,7 +44,11 @@ export type BorrowStatus = "active" | "returned";
 export type Borrow = {
   _id: string;
   bookId: string;
+  bookTitleSnapshot?: string;
+  bookImageSnapshot?: string;
   userId: string;
+  userNameSnapshot?: string;
+  userEmailSnapshot?: string;
   borrowedAt: string;
   dueAt: string;
   returnedAt: string | null;
